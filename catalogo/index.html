@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Catálogo Sacuarôme</title>
+<style>
+  body { margin:0; background:#F6F6F7; color:#0B0B0C; font-family:Arial, Helvetica, sans-serif; }
+  .c { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; box-sizing:border-box; }
+  h1 { margin:0 0 18px; font-size:26px; letter-spacing:5px; font-weight:normal; }
+  p { margin:0 0 18px; color:#6B6F78; font-size:15px; line-height:1.4; max-width:320px; }
+  .sp { width:34px; height:34px; margin:0 0 18px; border:3px solid #E6E7EA; border-top-color:#0B0B0C; border-radius:50%; animation:g 0.9s linear infinite; }
+  @keyframes g { to { transform:rotate(360deg); } }
+  button { font:inherit; font-size:15px; padding:12px 22px; border:0; border-radius:8px; background:#0B0B0C; color:#fff; }
+</style>
+</head>
+<body>
+<div class="c">
+  <h1>SACUARÔME</h1>
+  <div class="sp" id="sp"></div>
+  <p id="msg">Cargando el catálogo…</p>
+  <button type="button" id="re" hidden>Intentar de nuevo</button>
+</div>
+<script>
+// Página propia del catálogo de Sacuarôme. No guarda productos ni precios: los pide al sistema (Garso Ventas) cada vez
+// que se abre, así siempre sale lo disponible hoy. Los cambios del catálogo se hacen en el sistema, no aquí.
+// Todo va dentro de una función para no dejar nombres sueltos: el catálogo que llega trae los suyos.
+(function () {
+var API = 'https://script.google.com/macros/s/AKfycbxsOGs-Pp8kV5Ig7Eyf3NCMdETVlOg7ZOdKVm4IZh7yJx9EvQjqfsfmqvr28ty6RXOb/exec?catalogo=sacuarome&formato=json';
+var sp = document.getElementById('sp'), msg = document.getElementById('msg'), re = document.getElementById('re');
+function cargar() {
+  sp.hidden = false; re.hidden = true; msg.textContent = 'Cargando el catálogo…';
+  var lento = setTimeout(function () { msg.textContent = 'Cargando el catálogo… ya casi.'; }, 7000);
+  fetch(API, { credentials: 'omit', redirect: 'follow', cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      clearTimeout(lento);
+      if (!d || !d.ok || !d.html) throw new Error('sin datos');
+      document.open(); document.write(d.html); document.close();
+    })
+    .catch(function () {
+      clearTimeout(lento);
+      sp.hidden = true; re.hidden = false;
+      msg.textContent = 'No pudimos cargar el catálogo. Revisa tu conexión e intenta de nuevo.';
+    });
+}
+re.onclick = cargar;
+cargar();
+})();
+</script>
+</body>
+</html>
